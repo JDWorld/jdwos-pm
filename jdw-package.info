@@ -1,12 +1,12 @@
 pkgname=jdwos-pm
-pkgver=1.3.1
-pkgdesc=JDWorld OS Package Manager Universale
+pkgver=6.6.6
+pkgdesc=JDWorld OS Package Manager Unified Dispatcher
 dependencies=kdialog jdwos-corelib
 dependenciesdeb=kdialog jdwos-corelib
 architecture=x86_64 / JDW
 license=Simplified BSD License
 maintainer=JDWorld
-package_size=448K
+package_size=165K
 installed_size=448K
 build_date=19-06-2026
-update_date=19-11-2026
+update_date=20-12-2026

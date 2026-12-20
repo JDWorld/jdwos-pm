@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# JÐWØ®LÐ ØS: PACKAGE MANAGER - GUIDA AI COMANDI UNIFICATI
+# File: jdw-alias.sh - Gestore Dinamico Moduli Standalone ad Avvio Rapido
+# ==============================================================================
+clear
+# Iniezione immediata della libreria condivisa centralizzata di Jack
+source "/usr/share/jdworldos/jdwos-lib/jdwos-hfcore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-icore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-rgb.sh" 2>/dev/null
+
+DB_LOCAL="/usr/share/jdworldos/jdwos-pkg/database/jdwos-alias/system"
+#DB_LOCAL="/home/mr_jack/Progetti/JDW-Packages/jdwos-pm/jdwos/database/alias/system/"
+
+if [ ! -d "$DB_LOCAL" ] || [ -z "$(ls -A "$DB_LOCAL")" ]; then
+    echo -e "${red}[JÐWØ®LÐ Ø$]${reset} Nessun Alias è stato trovato sul sistema."
+    exit 0
+fi
+
+print_jdw_bar "$red"
+titolo_lista=$(print_rgr "☠️ JÐWØ®LÐ ØS: PACKAGE MANAGER - GUIDA AI COMANDI UNIFICATI ☠️")
+centra_testo "$titolo_lista"
+print_jdw_bar "$red"
+#echo ""
+
+# Intestazione della tabella formattata millimetricamente
+printf " ${yellowb}%-25s${reset} ${red}|${reset} ${yellowb}%-23s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " COMANDI ROOT (sudo) " " SCORCIATOIE (ALIAS) " " DESCRIZIONE OPERATIVA"
+print_jdw_bar "$red"
+
+# 2. MOTORE DI SCANSIONE LOCALE
+for file in "$DB_LOCAL"/*; do
+    [ -f "$file" ] || continue
+
+    # Inizializza le variabili per evitare residui dal ciclo precedente
+    p_comd=""
+    p_alia=""
+    p_info=""
+
+    # Legge il file riga per riga ed estrae i metadati strutturati
+    # TRUCCO: Pialliamo al volo gli apici singoli e doppi del PKGBUILD con tr
+    while IFS='=' read -r chiave valore; do
+        valore_pulito=$(echo "$valore" | tr -d '"'\')
+        case "$chiave" in
+            pkgcomando)     p_comd=" $valore_pulito" ;;
+            pkgalias)  p_alia=" $valore_pulito" ;;
+            pkginfo) p_info=" $valore_pulito" ;;
+        esac
+    done < "$file"
+
+    # Se il file non aveva le chiavi standard, usa il nome del file come fallback
+    [ -z "$p_comd" ] && p_comd=" $(basename "$file")"
+    [ -z "$p_alia" ] && p_alia=" N/D"
+    [ -z "$p_info" ] && p_info=" Nessuna descrizione operativa presente."
+
+    # Tronca la descrizione a 48 caratteri se è troppo chilometrica per non sballare Kitty
+    if [ ${#p_info} -gt 48 ]; then
+        p_info="${p_info:0:45}..."
+    fi
+
+    # 3. STAMPA DELLA RIGA FORMATTATA CON SEPARATORI CROMATICI
+    printf " ${white}%-25s${reset} ${red}|${reset} ${orange}%-23s${reset} ${red}|${reset} ${dim}%s${reset}\n" "$p_comd" "$p_alia" "$p_info"
+done
+# ==================================================================================================================================
+
+DB_LOCAL="/usr/share/jdworldos/jdwos-pkg/database/jdwos-alias/user"
+#DB_LOCAL="/home/mr_jack/Progetti/JDW-Packages/jdwos-pm/jdwos/database/alias/user/"
+
+if [ ! -d "$DB_LOCAL" ] || [ -z "$(ls -A "$DB_LOCAL")" ]; then
+    echo -e "${red}[JÐWØ®LÐ Ø$]${reset} Nessun Alias è stato trovato sul sistema."
+    exit 0
+fi
+print_jdw_bar "$red"
+echo ""
+# Iniezione della frase random sotto l'header
+jdw_header_dinamico
+echo ""
+print_jdw_bar "$red"
+
+# Intestazione della tabella formattata millimetricamente
+printf " ${yellowb}%-25s${reset} ${red}|${reset} ${yellowb}%-23s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " COMANDI UTENTE " " SCORCIATOIE (ALIAS) " " DESCRIZIONE OPERATIVA"
+print_jdw_bar "$red"
+
+# 2. MOTORE DI SCANSIONE LOCALE
+for file in "$DB_LOCAL"/*; do
+    [ -f "$file" ] || continue
+
+    # Inizializza le variabili per evitare residui dal ciclo precedente
+    p_comd=""
+    p_alia=""
+    p_info=""
+
+    # Legge il file riga per riga ed estrae i metadati strutturati
+    # TRUCCO: Pialliamo al volo gli apici singoli e doppi del PKGBUILD con tr
+    while IFS='=' read -r chiave valore; do
+        valore_pulito=$(echo "$valore" | tr -d '"'\')
+        case "$chiave" in
+            pkgcomando)     p_comd=" $valore_pulito" ;;
+            pkgalias)  p_alia=" $valore_pulito" ;;
+            pkginfo) p_info=" $valore_pulito" ;;
+        esac
+    done < "$file"
+
+    # Se il file non aveva le chiavi standard, usa il nome del file come fallback
+    [ -z "$p_comd" ] && p_comd=" $(basename "$file")"
+    [ -z "$p_alia" ] && p_alia=" N/D"
+    [ -z "$p_info" ] && p_info=" Nessuna descrizione operativa presente."
+
+    # Tronca la descrizione a 48 caratteri se è troppo chilometrica per non sballare Kitty
+    if [ ${#p_info} -gt 48 ]; then
+        p_info="${p_info:0:47}"
+    fi
+
+    # 3. STAMPA DELLA RIGA FORMATTATA CON SEPARATORI CROMATICI
+    printf " ${white}%-25s${reset} ${red}|${reset} ${orange}%-23s${reset} ${red}|${reset} ${dim}%s${reset}\n" "$p_comd" "$p_alia" "$p_info"
+done
+    printf " ${white}%-25s${reset} ${red}|${reset} ${orange}%-23s${reset} ${red}|${reset} ${dim}%s${reset}\n" " jdwos alias " "-opz" " Mostra questa schermata delle Scorciatoie (Alias)"
+
+## 4. STATO_FOOTER DI CHIUSURA BOX
+# Iniezione della frase random sotto l'header
+PKG="JDWOS-PM_ALIAS"
+rivela_distro
+stampa_footer_stato
+echo ""

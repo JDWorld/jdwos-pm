@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# JÐWØ®LÐ ØS: PACKAGE MANAGER - GUIDA AI COMANDI UNIFICATI
+# File: jdw-alias.sh - Gestore Dinamico Moduli Standalone ad Avvio Rapido
+# ==============================================================================
+clear
+# Iniezione immediata della libreria condivisa centralizzata di Jack
+source "/usr/share/jdworldos/jdwos-lib/jdwos-hfcore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-icore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-rgb.sh" 2>/dev/null
+
+DB_LOCAL="/usr/share/jdworldos/jdwos-pkg/database/jdwos-pm/system"
+#DB_LOCAL="/home/mr_jack/Progetti/JDW-Packages/jdwos-pm/jdwos/db-appz/jdwos-pm//system/"
+
+if [ ! -d "$DB_LOCAL" ] || [ -z "$(ls -A "$DB_LOCAL")" ]; then
+    echo -e "${redb}[JÐWØ®LÐ ØS]${reset} Nessun Alias è stato trovato sul sistema."
+    exit 0
+fi
+
+print_jdw_bar "$red"
+titolo_lista=$(print_rgr "☠️ JÐWØ®LÐ ØS PACKAGE MANAGER: HELP ☠️")
+centra_testo "$titolo_lista"
+#print_jdw_bar "$red"
+#echo ""
+print_jdw_bar "$red"
+    # Iniezione della frase random sotto l'header
+    echo ""
+    jdw_url_dinamico
+    echo ""
+print_jdw_bar "$red"
+# Intestazione della tabella formattata millimetricamente
+printf " ${yellowb}%-30s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " COMANDI ROOT " " DESCRIZIONE OPERATIVA"
+print_jdw_bar "$red"
+
+# 2. MOTORE DI SCANSIONE LOCALE
+for file in "$DB_LOCAL"/*; do
+    [ -f "$file" ] || continue
+
+    # Inizializza le variabili per evitare residui dal ciclo precedente
+    p_pkgs=""
+    p_info=""
+
+    # Legge il file riga per riga ed estrae i metadati strutturati
+    # TRUCCO: Pialliamo al volo gli apici singoli e doppi del PKGBUILD con tr
+    while IFS='=' read -r chiave valore; do
+        valore_pulito=$(echo "$valore" | tr -d '"'\')
+        case "$chiave" in
+            pkgsystem)     p_pkgs=" $valore_pulito" ;;
+            pkginfo)    p_info=" $valore_pulito" ;;
+        esac
+    done < "$file"
+
+    # Se il file non aveva le chiavi standard, usa il nome del file come fallback
+    [ -z "$p_pkgs" ] && p_pkgs=" $(basename "$file")"
+    [ -z "$p_info" ] && p_info=" Nessuna descrizione operativa presente."
+
+    # Tronca la descrizione a 48 caratteri se è troppo chilometrica per non sballare Kitty
+    if [ ${#p_info} -gt 65 ]; then
+        p_info="${p_info:0:62}..."
+    fi
+
+    # 3. STAMPA DELLA RIGA FORMATTATA CON SEPARATORI CROMATICI
+    printf " ${white}%-30s${reset} ${red}|${reset} ${dim}%s${reset}\n" "$p_pkgs" "$p_info"
+done
+# ==================================================================================================================================
+
+DB_LOCAL="/usr/share/jdworldos/jdwos-pkg/database/jdwos-pm/user"
+#DB_LOCAL="/home/mr_jack/Progetti/JDW-Packages/jdwos-pm/jdwos/db-appz/jdwos-pm//user/"
+
+if [ ! -d "$DB_LOCAL" ] || [ -z "$(ls -A "$DB_LOCAL")" ]; then
+    echo -e "${red}[JÐWØ®LÐ ØS]${reset} Nessun Comando Utente è stato trovato sul sistema."
+    exit 0
+fi
+
+print_jdw_bar "$red"
+# Intestazione della tabella formattata millimetricamente
+printf " ${yellowb}%-30s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " COMANDI UTENTE " " DESCRIZIONE OPERATIVA"
+print_jdw_bar "$red"
+
+# 2. MOTORE DI SCANSIONE LOCALE
+for file in "$DB_LOCAL"/*; do
+    [ -f "$file" ] || continue
+
+    # Inizializza le variabili per evitare residui dal ciclo precedente
+    p_pkgu=""
+    p_info=""
+
+    # Legge il file riga per riga ed estrae i metadati strutturati
+    # TRUCCO: Pialliamo al volo gli apici singoli e doppi del PKGBUILD con tr
+    while IFS='=' read -r chiave valore; do
+        valore_pulito=$(echo "$valore" | tr -d '"'\')
+        case "$chiave" in
+            pkguser)     p_pkgu=" $valore_pulito" ;;
+            pkginfo)  p_info=" $valore_pulito" ;;
+        esac
+    done < "$file"
+
+    # Se il file non aveva le chiavi standard, usa il nome del file come fallback
+    [ -z "$p_pkgu" ] && p_pkgu=" $(basename "$file")"
+    [ -z "$p_info" ] && p_info=" Nessuna descrizione operativa presente."
+
+    # Tronca la descrizione a 48 caratteri se è troppo chilometrica per non sballare Kitty
+    if [ ${#p_info} -gt 65 ]; then
+        p_info="${p_info:0:62}"
+    fi
+
+    # 3. STAMPA DELLA RIGA FORMATTATA CON SEPARATORI CROMATICI
+    printf " ${white}%-30s${reset} ${red}|${reset} ${dim}%s${reset}\n" "$p_pkgu" "$p_info"
+done
+
+# --- IL FILTRO DI CONTROLLO PER INFERNO CORE ---
+# 1. Definiamo il percorso del file di configurazione master di JDWorld OS
+CONF_JDWOS_HARD="/usr/share/jdworldos/jdwos-ic666/"
+# 2. Controllo a doppia mandata: il comando deve esistere E il file deve essere presente
+if command -v jdwos ic666 &>/dev/null -a -f "$CONF_JDWOS_HARD"; then
+printf " ${white}%-30s${reset} ${red}|${reset} ${dim}%s${reset}\n" " jdwos jdwos " " Mostra tutti i comandi del JÐWØ®LÐ ØS!"
+fi
+print_jdw_bar "$redd"
+printf " ${white}%-30s${reset} ${red}|${reset} ${dim}%s${reset}\n" " jdwos help " " Mostra questa schermata di Aiuto!"
+
+print_jdw_bar "$red"
+    # Iniezione della frase random sotto l'header
+    echo ""
+    jdw_header_dinamico
+    echo ""
+#print_jdw_bar "$red"
+# 4. STATO_FOOTER DI CHIUSURA BOX
+# Iniezione della frase random sotto l'header
+PKG="JDWOS-PM_HELP"
+rivela_distro
+stampa_footer_stato
+echo ""

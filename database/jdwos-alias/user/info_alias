@@ -1,0 +1,3 @@
+pkgcomando=jdwos info <package>
+pkgalias=show
+pkginfo=Mostra scheda tecnica, dipendenze e descrizione

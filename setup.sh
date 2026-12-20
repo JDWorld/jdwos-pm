@@ -19,5 +19,5 @@ fi
 echo "🧼 Rimozione file temporanei di setup..."
 cd ..
 rm -rf "$SRC_DIR"
-cd ..
+
 echo -e "\e[1;32m✔️  Sistema immacolato. Il Package Manager è stato installato.\e[0m"

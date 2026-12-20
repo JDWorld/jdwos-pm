@@ -1,0 +1,4 @@
+pkgroot=sudo
+pkgcomando=jdwos remove <package>
+pkgalias=rm  -r  -R
+pkginfo=Rimozione Chirugica di un pacchetto .JDW

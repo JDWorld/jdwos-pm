@@ -1,0 +1,3 @@
+pkgcomando=jdwos help
+pkgalias=-h, --help
+pkginfo=Visualizza tutti gli alias del JDWOS-PM

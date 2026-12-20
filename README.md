@@ -1,19 +1,14 @@
+## L'Evoluzione Naturale del JÐWØ®LÐ ØS Package Manager 
+
+**Sintassi Unificata del Package Manager (jdwos)**
+
+Con l'introduzione del nuovo Unified Dispatcher (jdwos) la gestione dell'intero ecosistema diventa ancora più rapida e coerente, abbandonando i vecchi comandi frammentati a favore di una sintassi moderna e intuitiva con scorciatoie (ALIAS) integrate.
+
+---
 
 ### ⚙️ Il Core Package Manager: .JDW
 
 Il gestore pacchetti `jdw` è l'infrastruttura nativa e indipendente progettata per la gestione dei pacchetti proprietari `.jdw` su JDWorld OS. A differenza dei pacchetti standard, il PM non viene distribuito come binario precompilato, ma richiede un bootstrap iniziale direttamente dai sorgenti per garantire l'integrità del sistema.
-
----
-
-### ⚒️ La struttura del Package Manager è ridotta ai minimi termini:
-
-```
-jdwos-pm/
-├── jdw-install          <-- L'installatore nativo
-├── jdw-remove           <-- Il disinstallatore nativo
-├── jdw-info             <-- Il visualizzatore di schede tecniche
-└── jdw-list             <-- L'elenco dei pacchetti a bordo
-```
 
 ---
 
@@ -28,6 +23,8 @@ sudo ./setup.sh # [auto-clean]
 ```
 
 _Nota: Lo script `setup.sh` installerà i binari core e provvederà a piallare chirurgicamente la cartella temporanea scaricata da Git, lasciando il sistema operativo totalmente pulito da scorie residue._
+
+Al termine del setup base del **JÐWØ®LÐ ØS Package Manager**, il sistema installa automaticamente il **Meta-Package Selector** (`jdwos-meta-pkg`) rendendolo subito disponibile via terminale, per visualizzarlo scivere `jdwos meta-pkg`
 
 ---
 
@@ -53,4 +50,4 @@ modification, are permitted provided that the following conditions are met:
 
 ---
 
-**Sviluppato come parte del sistema operativo personalizzato [JÐWØ®LÐ ØS](https://JDWorld.github.io/jdworldos)**
+**Sviluppato come parte del sistema operativo personalizzato [JÐWØ®LÐ ØS](https://JDWorld.github.io/jdworldos/)**

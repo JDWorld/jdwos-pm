@@ -24,7 +24,7 @@ print_jdw_bar "$red"
 #echo ""
 
 # Intestazione della tabella formattata millimetricamente
-printf " ${yellowb}%-22s${reset} ${dim}|${reset} ${yellowb}%-12s${reset} ${dim}|${reset} ${yellowb}%-12s${reset} ${dim}|${reset} ${yellowb}%-12s${reset} ${dim}|${reset} ${yellowb}%s${reset}\n" " NOME PACCHETTO " "DATA BUILD" "DATA UPDATE" "VERSIONE" "BREVE DESCRIZIONE"
+printf " ${yellowb}%-22s${reset} ${red}|${reset} ${yellowb}%-12s${reset} ${red}|${reset} ${yellowb}%-12s${reset} ${red}|${reset} ${yellowb}%-9s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " NOME PACCHETTO " "DATA BUILD" "DATA UPDATE" "VERSIONE" "BREVE DESCRIZIONE"
 print_jdw_bar "$red"
 
 # 2. MOTORE DI SCANSIONE LOCALE
@@ -59,17 +59,22 @@ for file in "$DB_LOCAL"/*; do
     [ -z "$p_desc" ] && p_desc=" Nessuna descrizione presente nel manifest."
 
     # Tronca la descrizione a 48 caratteri se è troppo chilometrica per non sballare Kitty
-    if [ ${#p_desc} -gt 33 ]; then
-        p_desc="${p_desc:0:30}..."
+    if [ ${#p_desc} -gt 38 ]; then
+        p_desc="${p_desc:0:35}..."
     fi
 
     # 3. STAMPA DELLA RIGA FORMATTATA CON SEPARATORI CROMATICI
-    printf " ${white}%-22s${reset} ${dim}|${reset} ${orange}%-12s${reset} ${dim}|${reset} ${yellowb}%-12s${reset} ${dim}|${reset} ${yellowb}%-12s${reset} ${dim}|${reset} ${dim}%s${reset}\n" "$p_name" "$p_date" "$p_updt" "$p_vers" "$p_desc"
+    printf " ${white}%-22s${reset} ${red}|${reset} ${orange}%-12s${reset} ${red}|${reset} ${yellowb}%-12s${reset} ${red}|${reset} ${greenb}%-9s${reset} ${red}|${reset} ${dim}%s${reset}\n" "$p_name" "$p_date" "$p_updt" "$p_vers" "$p_desc"
 done
 
 # 4. STATO_FOOTER DI CHIUSURA BOX
 print_jdw_bar "$red"
 # Iniezione della frase random sotto l'header
 jdw_header_dinamico
-print_jdw_bar "$red"
+
+# 4. STATO_FOOTER DI CHIUSURA BOX
+# Iniezione della frase random sotto l'header
+PKG="JDWOS-PM_LIST"
+rivela_distro
+stampa_footer_stato
 echo ""

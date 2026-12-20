@@ -1,0 +1,4 @@
+pkgroot=sudo
+pkgcomando=jdwos install <package>
+pkgalias=in  -i  -S setup
+pkginfo=Installa un pacchetto .jdw

@@ -1,0 +1,2 @@
+pkgsystem=sudo jdwos update <package>
+pkginfo=Aggiorna all'ultima release disponibile per singolo pacchetto

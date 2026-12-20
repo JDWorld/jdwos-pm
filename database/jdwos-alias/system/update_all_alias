@@ -1,0 +1,4 @@
+pkgroot=sudo
+pkgcomando=jdwos update-all
+pkgalias=up-all, -Syu
+pkginfo=Aggiorna tutti i pacchetti .jdw installati

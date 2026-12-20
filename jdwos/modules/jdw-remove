@@ -14,7 +14,7 @@ UNINSTALL_SCRIPT="/usr/share/jdworldos/jdwos-pkg/uninstall.d/${PACCHETTO}-remove
 
 # 1. RENDERING SCHERMATA DISINSTALLATORE (Stile Orange Scuro JDWOS-PM)
 print_jdw_bar "$red"
-titolo_remove=$(print_rgr "⚡ JÐWØ®LÐ Ø$: PURIFICATORE E WIPE MODULI .JDW ⚡")
+titolo_remove=$(print_rgr "⚡ JÐWØ®LÐ ØS: PURIFICATORE E WIPE MODULI .JDW ⚡")
 centra_testo "$titolo_remove"
 print_jdw_bar "$red"
     # Iniezione della frase random sotto l'header
@@ -23,14 +23,14 @@ print_jdw_bar "$red"
 
 # Controllo privilegi di Root obbligatori per toccare i file di sistema
 if [ "$EUID" -ne 0 ]; then
-    echo -e "  ${redb}[!] Errore: Privilegi insufficienti. Esegui il comando con sudo.${reset}\n"
+    echo -e "  ${redb}[☠️] Errore: Privilegi insufficienti. Esegui il comando con sudo.${reset}\n"
     print_jdw_bar "$red"
     exit 1
 fi
 
 if [ -z "$PACCHETTO" ]; then
-    echo -e "  ${redb}[!] Errore: Specificare il nome del pacchetto da rimuovere.${reset}"
-    echo -e "  Uso corretto: sudo jdw-remove [nome-pacchetto]\n"
+    echo -e "  ${redb}[☠️] Errore: Specificare il nome del pacchetto da rimuovere.${reset}"
+    echo -e "  Uso corretto: sudo jdwos remove [nome-pacchetto]\n"
     print_jdw_bar "$red"
     exit 1
 fi
@@ -39,7 +39,7 @@ echo -e "  ${orange}[*] Richiesta di rimozione e bonifica per:${reset} ${white}$
 
 # 2. FLUSSO DI VERIFICA ED ESECUZIONE WIPE
 if [ -f "$UNINSTALL_SCRIPT" ]; then
-    echo -e "  ${dim}==> Rilevato hook specifico. Avvio dello script di rimozione...${reset}\n"
+    echo -e "  👻 ${dim} Rilevato hook specifico. Avvio dello script di rimozione...${reset}\n"
 
     # Esporta correttamente SUDO_USER per consentire allo script di ripulire le Home utente
     export SUDO_USER=$SUDO_USER
@@ -52,17 +52,22 @@ if [ -f "$UNINSTALL_SCRIPT" ]; then
     rm -f "/usr/share/jdworldos/jdwos-pkg/installed/$PACCHETTO"
     rm -f "/usr/share/jdworldos/jdwos-pkg/uninstall.d/$PACCHETTO-remove.sh"
     rm -f "/usr/share/jdworldos/jdwos-stm/menu.d/$PACCHETTO-stm.txt"
+    rm -rf "/usr/share/jdworldos/$PACCHETTO"
     rm -rf "/usr/share/$PACCHETTO"
 
     echo ""
     print_jdw_bar "$red"
+    # Iniezione della frase random sotto l'header
+    jdw_header_dinamico
+    print_jdw_bar "$red"
+
     # STATO_FOOTER FINALE DI SUCCESSO WIPE
     echo -e "  ${orange}🌐 WIPE STATUS:${reset} ${greenb}[CLEANED]${reset} ${dim}|${reset} ${orange}MODULE:${reset} ${redb}${PACCHETTO}${reset} ${dim}|${reset} ${orange}DB_REMOVE: ${greenb}OK${reset}"
     print_jdw_bar "$red"
     echo ""
 else
     echo -e "  ${redb}[ERRORE] Nessuno script di rimozione trovato per '$PACCHETTO'.${reset}"
-    echo -e "  Il modulo potrebbe non essere installato o non essere un pacchetto nativo .jdw.\n"
+    echo -e "  ${yellowb}Il modulo potrebbe non essere installato o non essere un pacchetto nativo .jdw.${reset}"
     print_jdw_bar "$red"
     exit 1
 fi

@@ -1,0 +1,3 @@
+pkgcomando=jdwos list
+pkgalias=ls, -l
+pkginfo=Elenca i pacchetti con versione e data update

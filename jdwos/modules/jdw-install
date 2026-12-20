@@ -14,7 +14,7 @@ GIT_REPO_URL="https://github.com/JDWorld/jdwos-repo/releases/download/latest"
 
 # 1. RENDERING SCHERMATA INSTALLATORE (Stile Orange Scuro JDWOS-PM)
 print_jdw_bar "$red"
-titolo_install=$(print_rgr "⚡ JÐWØ®LÐ Ø$: INSTALLATORE IBRIDO PACCHETTI .JDW ⚡")
+titolo_install=$(print_rgr "⚡ JÐWØ®LÐ ØS: INSTALLATORE IBRIDO PACCHETTI .JDW ⚡")
 centra_testo "$titolo_install"
 print_jdw_bar "$red"
 echo ""
@@ -25,8 +25,8 @@ echo ""
 
 if [ -z "$INPUT" ]; then
     echo -e "  ${redb}[!] Errore: Specificare il pacchetto target.${reset}"
-    echo -e "  Uso locale: sudo jdw-install nome_pacchetto.jdw"
-    echo -e "  Uso online: sudo jdw-install nome-pacchetto\n"
+    echo -e "  Uso locale: sudo jdwos install nome_pacchetto.jdw"
+    echo -e "  Uso online: sudo jdwos install nome-pacchetto\n"
     print_jdw_bar "$red"
     exit 1
 fi
@@ -86,7 +86,7 @@ if [ -f "$EXTRACT_DIR/install.sh" ]; then
     # Esegue l'installatore nativo del pacchetto passandogli la cartella in RAM
     bash "$EXTRACT_DIR/install.sh" "$EXTRACT_DIR"
 
-    echo -e "\n  ${greenb}[✔] Installazione ultimata con successo!${reset}"
+#    echo -e "\n  ${greenb}[✔] Installazione ultimata con successo!${reset}"
 
     # --- AUTOMAZIONE MANIFEST FIX: REGISTRAZIONE NEL DATABASE LOCALE ---
     # Ora usa i percorsi corretti ereditati dalla RAM ($EXTRACT_DIR) e il nome pulito ($P_CLEAN_NAME)
@@ -109,7 +109,7 @@ if [ -f "$EXTRACT_DIR/install.sh" ]; then
 
     # 3. Copia le icone in pixmaps per l'ambiente grafico
     if [ -d "$SRC_DIR/icone" ] && [ "$(ls -A "$SRC_DIR/icone")" ]; then
-        sudo cp "$SRC_DIR/icone/"* /usr/share/pixmaps/
+        cp "$SRC_DIR/icone/"* /usr/share/pixmaps/
     fi
 
 else
@@ -120,9 +120,11 @@ fi
 rm -rf "$TEMP_DIR"
 rm -rf "$EXTRACT_DIR"
 
-echo ""
-print_jdw_bar "$red"
+#echo ""
+
+
 # RIGIDO STATO_FOOTER FINALE COERENTE CON L'INFERNO CORE
-echo -e "  ${white}🌐 DEPLOY STATUS:${reset} ${greenb}[SUCCESS]${reset} ${dim}|${reset} ${white}MODULE:${reset} ${yellowb}${P_CLEAN_NAME}${reset} ${dim}|${reset} ${white}DB_REGIST: ${greenb}OK${reset}"
+print_jdw_bar "$red"
+centra_testo "${white}DEPLOY STATUS:${reset} ${greenb}[SUCCESS]${reset} ${dim}|${reset} ${white}MODULE:${reset} ${yellowb}${P_CLEAN_NAME}${reset} ${dim}|${reset} ${white}DB_REGIST: ${greenb}OK${reset}"
 print_jdw_bar "$red"
 echo ""

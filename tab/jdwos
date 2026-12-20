@@ -1,0 +1,47 @@
+# /usr/share/bash-completion/completions/jdwos
+
+_jdwos_completions() {
+    local cur prev commands
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+    # Tutti i comandi e gli alias esatti mostrati nella guida jdwos
+    commands="install in -i -S setup remove rm -r -R update up -U -Sy update-all up-all -Syu help -h --help help-pm ff-help info show list ls -l alias"
+
+    # 1. Completamento del primo argomento (comandi e scorciatoie)
+    if [[ ${COMP_CWORD} -eq 1 ]]; then
+        COMPREPLY=( $(compgen -W "${commands}" -- "${cur}") )
+        return 0
+    fi
+
+    # 2. Completamento intelligente del secondo argomento in base al comando/alias
+    case "${prev}" in
+        install|in|-i|-S|setup)
+            # Cerca solo file .jdw (e permette di navigare nelle cartelle)
+            COMPREPLY=( $(compgen -f -X '!*.jdw' -- "${cur}") $(compgen -d -- "${cur}") )
+            return 0
+            ;;
+        remove|rm|-r|-R)
+            # Legge direttamente i pacchetti che hanno uno script di rimozione in uninstall.d
+            local uninstall_dir="/usr/share/jdworldos/jdwos-pkg/installed/uninstall.d"
+            if [[ -d "$uninstall_dir" ]]; then
+                local removable_pkgs
+                removable_pkgs=$(find "$uninstall_dir" -maxdepth 1 -name "*.remove.sh" -printf "%f\n" 2>/dev/null | sed 's/\.remove\.sh$//')
+                COMPREPLY=( $(compgen -W "${removable_pkgs}" -- "${cur}") )
+            fi
+            return 0
+            ;;
+        update|up|-U|-Sy|info|show)
+            # Legge i metadati in jdwos-pkg/installed (escludendo uninstall.d)
+            local installed_dir="/usr/share/jdworldos/jdwos-pkg/installed"
+            if [[ -d "$installed_dir" ]]; then
+                local installed_pkgs
+                installed_pkgs=$(find "$installed_dir" -maxdepth 1 -mindepth 1 ! -name "uninstall.d" -printf "%f\n" 2>/dev/null | sed 's/\.[^.]*$//')
+                COMPREPLY=( $(compgen -W "${installed_pkgs}" -- "${cur}") )
+            fi
+            return 0
+            ;;
+    esac
+}
+
+complete -o filenames -F _jdwos_completions jdwos

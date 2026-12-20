@@ -1,0 +1,4 @@
+pkgroot=sudo
+pkgcomando=jdwos update <package>
+pkgalias=up, -U, -Sy
+pkginfo=Aggiorna il singolo pacchetto .JDW

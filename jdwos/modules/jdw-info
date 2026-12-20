@@ -32,6 +32,7 @@ stampa_scheda() {
 
     # Iniezione della frase random sotto l'header
     jdw_header_dinamico
+    print_jdw_bar "$red"
     echo ""
 
     # 2. IL CORPO DELLA SCHEDA (Mantiene il tuo cat atomico originale)
@@ -46,6 +47,7 @@ stampa_scheda() {
 
             # Applica i tag con le icone visive a seconda della variabile rilevata
             rivela_pm
+
             case "$tag" in
                 pkgname)
                     printf "  ${yellowb}%-23b${reset} %s\n" "📦 PACKAGE NAME:"     "$val" ;;
@@ -90,9 +92,17 @@ stampa_scheda() {
     echo ""
     print_jdw_bar "$red"
     # 3. STATO_FOOTER CON LE VARIABILI DI INTEGRITÀ UNIFICATE
-    centra_testo "${white}🌐 STATUS:${reset} ${greenb}STABLE BUNDLE${reset} ${dim}|${reset} ${white}ORIGINE:${reset} ${yellowb}$sorgente${reset} ${dim}|${reset} ${white}INTEGRITÀ:${reset} ${greenb}OK${reset}"
+    centra_testo "${white}STATUS:${reset} ${greenb}STABLE BUNDLE${reset} ${dim}|${reset} ${white}ORIGINE:${reset} ${yellowb}$sorgente${reset} ${dim}|${reset} ${white}INTEGRITÀ:${reset} ${greenb}OK${reset}"
+
     print_jdw_bar "$red"
+    jdw_url_dinamico
+
+    # Iniezione della frase random sotto l'header
+    PKG="JDWOS-PM_INFO"
+    rivela_distro
+    stampa_footer_stato
     echo ""
+
 }
 
 # --- FLUSSO DI CONTROLLO ATOMICO ---
@@ -109,7 +119,7 @@ if [ -f "${LOCAL_DB}/${PACK_NAME}" ]; then
 fi
 
 # 2. Fallback sul Cloud: Interroga solo lo specchio leggero su GitHub Pages
-echo -e "${red}[JÐWØ®LÐ Ø$]: $(print_ita ' Pacchetto non installato. Controllo sul Cloud...')${reset}"
+echo -e "${red}[JÐWØ®LÐ ØS]: $(print_ita ' Pacchetto non installato. Controllo sul Cloud...')${reset}"
 echo ""
 
 # Scarica al volo i pochissimi KB di metadati
