@@ -15,8 +15,10 @@ PACK_NAME="$1"
 LOCAL_DB="/usr/share/jdworldos/jdwos-pkg/installed"
 TMP_META="/tmp/${PACK_NAME}-cloud.info"
 
-# Unico URL Cloud Centralizzato (Specchio pulito dei metadati senza .info)
-URL_PAGES="https://github.com/JDWorld/jdwos-repo/tree/main/metadata/${PACK_NAME}"
+# Unico URL Cloud Centralizzato (file grezzo dei metadati, senza .info)
+# NOTA: usare raw.githubusercontent.com, non github.com/.../tree/...:
+# quest'ultimo restituisce la pagina HTML del repository (~175 KB) e non il metadata.
+URL_PAGES="https://raw.githubusercontent.com/JDWorld/jdwos-repo/main/metadata/${PACK_NAME}"
 
 # --- LA FUNZIONE INTERNA GRAFICA AGGIORNATA IN INFERNO STYLE ---
 stampa_scheda() {
@@ -124,12 +126,14 @@ echo ""
 
 # Scarica al volo i pochissimi KB di metadati
 wget -q -O "$TMP_META" "$URL_PAGES" 2>/dev/null
+WGET_STATUS=$?
 
-# Controllo di integrità: se il file esiste ed è popolato, lo mostra
-if [ -s "$TMP_META" ]; then
+# Controllo di integrità: il file deve esistere, essere popolato
+# e contenere metadati veri (pkgname=...), non una pagina HTML di errore.
+if [ "$WGET_STATUS" -eq 0 ] && [ -s "$TMP_META" ] && grep -q '^pkgname=' "$TMP_META"; then
     stampa_scheda "CLOUD" "$TMP_META"
 else
-    echo -e "${red}[ERRORE]: $(print_rgr ' Pacchetto sconosciuto o metadati non raggiungibili sul Cloud Pages.')${reset}"
+    echo -e "${red}[ERRORE]: $(print_rgr ' Pacchetto sconosciuto o metadati non raggiungibili sul Cloud.')${reset}"
 fi
 
 # Piallatura del file temporaneo in RAM
