@@ -18,8 +18,8 @@ INPUT=$1
 # pacchetti con lo stesso nome su cluster diversi.
 CLOUD_SOURCES=(
     "UFFICIALE|https://github.com/JDWorld/jdwos-repo/releases/download/latest"
-    "TUI-REPO|https://github.com/JDWorld/jdwos-tui/releases/download/latest"
-    "3TH-PARTY|https://github.com/JDWorld/jdwos-3th/releases/download/latest"
+    "TUI-REPO|https://github.com/JDWorld/jdwos-tui/releases/download/Latest"
+    "3TH-PARTY|https://github.com/JDWorld/jdwos-3th/releases/download/Latest"
 )
 
 # 1. RENDERING SCHERMATA INSTALLATORE (Stile Orange Scuro JDWOS-PM)
