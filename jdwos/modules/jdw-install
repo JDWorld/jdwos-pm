@@ -10,7 +10,17 @@ source "/usr/share/jdworldos/jdwos-lib/jdwos-icore.sh" 2>/dev/null
 source "/usr/share/jdworldos/jdwos-lib/jdwos-rgb.sh" 2>/dev/null
 
 INPUT=$1
-GIT_REPO_URL="https://github.com/JDWorld/jdwos-repo/releases/download/latest"
+
+# --- REGISTRO CLOUD CLUSTER (primo match vince) ---
+# Formato: "ETICHETTA|URL_BASE_DELLA_RELEASE"
+# Per aggiungere un nuovo repo basta una riga qui: la logica di ricerca sotto
+# è generica e non va toccata. L'ordine determina la precedenza in caso di
+# pacchetti con lo stesso nome su cluster diversi.
+CLOUD_SOURCES=(
+    "UFFICIALE|https://github.com/JDWorld/jdwos-repo/releases/download/latest"
+    "TUI-REPO|https://github.com/JDWorld/jdwos-tui/releases/download/latest"
+    "3TH-PARTY|https://github.com/JDWorld/jdwos-3th/releases/download/latest"
+)
 
 # 1. RENDERING SCHERMATA INSTALLATORE (Stile Orange Scuro JDWOS-PM)
 print_jdw_bar "$red"
@@ -53,23 +63,59 @@ P_MENU_PYQT6="${P_CLEAN_NAME}-stm.txt"
 if [ -f "$INPUT" ]; then
     echo -e "  ${orange}[*] Rilevato pacchetto locale. Elaborazione sorgenti...${reset}"
     FILE_TARGET="$INPUT"
+    FOUND_SOURCE="LOCALE"
 else
     PACCHETTO_NAME="${P_CLEAN_NAME}.jdw"
     echo -e "  ${yellow}[INFO] Pacchetto locale non trovato.${reset}"
-    echo -e "  ${orange}[*] Ricerca nel Cloud Cluster JDWorld Pages:${reset} ${white}$PACCHETTO_NAME${reset}\n"
+    echo -e "  ${orange}[*] Ricerca nei Cloud Cluster JDWorld:${reset} ${white}$PACCHETTO_NAME${reset}\n"
 
-    # Scarica visualizzando la barra di progressione nativa dentro l'allineamento
-    wget --show-progress "$GIT_REPO_URL/$PACCHETTO_NAME" -O "$TEMP_DIR/$PACCHETTO_NAME"
+    FILE_TARGET=""
+    FOUND_SOURCE=""
+    NETWORK_ERRORS=0
 
-    if [ $? -eq 0 ] && [ -s "$TEMP_DIR/$PACCHETTO_NAME" ]; then
-        echo -e "\n  ${greenb}[✔] Sincronizzazione ed estrazione Cloud completata!${reset}"
-        FILE_TARGET="$TEMP_DIR/$PACCHETTO_NAME"
-    else
-        echo -e "\n  ${redb}[ERRORE CRITICO] Risorsa non raggiungibile sul Cloud o pacchetto inesistente.${reset}\n"
+    for sorgente in "${CLOUD_SOURCES[@]}"; do
+        IFS='|' read -r SOURCE_LABEL SOURCE_URL <<< "$sorgente"
+        CANDIDATO_URL="$SOURCE_URL/$PACCHETTO_NAME"
+
+        # Sonda il cluster senza scaricare: evita le barre di errore 404
+        # sui repo che non contengono il pacchetto (o non esistono ancora).
+        wget --spider -q "$CANDIDATO_URL"
+        PROBE_STATUS=$?
+
+        # wget: 8 = 404/errore HTTP (cluster vuoto o inesistente), altri codici = rete/TLS/timeout
+        if [ "$PROBE_STATUS" -ne 0 ] && [ "$PROBE_STATUS" -ne 8 ]; then
+            NETWORK_ERRORS=$((NETWORK_ERRORS + 1))
+        fi
+
+        [ "$PROBE_STATUS" -eq 0 ] || continue
+
+        echo -e "  ${green}[✔] Risorsa presente in ${SOURCE_LABEL}. Download in corso...${reset}"
+        wget --show-progress "$CANDIDATO_URL" -O "$TEMP_DIR/$PACCHETTO_NAME"
+        DOWNLOAD_STATUS=$?
+
+        if [ "$DOWNLOAD_STATUS" -eq 0 ] && [ -s "$TEMP_DIR/$PACCHETTO_NAME" ]; then
+            FILE_TARGET="$TEMP_DIR/$PACCHETTO_NAME"
+            FOUND_SOURCE="$SOURCE_LABEL"
+            break
+        fi
+
+        # Download interrotto: ripulisce il parziale e prova il cluster successivo
+        rm -f "$TEMP_DIR/$PACCHETTO_NAME"
+    done
+
+    if [ -z "$FILE_TARGET" ]; then
+        echo ""
+        if [ "$NETWORK_ERRORS" -gt 0 ]; then
+            echo -e "  ${redb}[ERRORE CRITICO] Cloud non raggiungibile: controlla la connessione.${reset}\n"
+        else
+            echo -e "  ${redb}[ERRORE CRITICO] Pacchetto non presente in nessun cluster JDWorld.${reset}\n"
+        fi
         rm -rf "$TEMP_DIR"
         print_jdw_bar "$red"
         exit 1
     fi
+
+    echo -e "\n  ${greenb}[✔] Sincronizzazione da ${FOUND_SOURCE} completata!${reset}"
 fi
 
 # 3. FASE DI ESTRAZIONE E INIEZIONE SORGENTI
@@ -125,6 +171,6 @@ rm -rf "$EXTRACT_DIR"
 
 # RIGIDO STATO_FOOTER FINALE COERENTE CON L'INFERNO CORE
 print_jdw_bar "$red"
-centra_testo "${white}DEPLOY STATUS:${reset} ${greenb}[SUCCESS]${reset} ${dim}|${reset} ${white}MODULE:${reset} ${yellowb}${P_CLEAN_NAME}${reset} ${dim}|${reset} ${white}DB_REGIST: ${greenb}OK${reset}"
+centra_testo "${white}DEPLOY STATUS:${reset} ${greenb}[SUCCESS]${reset} ${dim}|${reset} ${white}MODULE:${reset} ${yellowb}${P_CLEAN_NAME}${reset} ${dim}|${reset} ${white}SOURCE:${reset} ${yellowb}${FOUND_SOURCE}${reset} ${dim}|${reset} ${white}DB_REGIST: ${greenb}OK${reset}"
 print_jdw_bar "$red"
 echo ""

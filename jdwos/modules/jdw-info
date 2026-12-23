@@ -15,10 +15,15 @@ PACK_NAME="$1"
 LOCAL_DB="/usr/share/jdworldos/jdwos-pkg/installed"
 TMP_META="/tmp/${PACK_NAME}-cloud.info"
 
-# Unico URL Cloud Centralizzato (file grezzo dei metadati, senza .info)
-# NOTA: usare raw.githubusercontent.com, non github.com/.../tree/...:
-# quest'ultimo restituisce la pagina HTML del repository (~175 KB) e non il metadata.
-URL_PAGES="https://raw.githubusercontent.com/JDWorld/jdwos-repo/main/metadata/${PACK_NAME}"
+# --- REGISTRO CLOUD CLUSTER (primo match vince) ---
+# Allineato a quello di jdw-install: qui però puntiamo al file grezzo dei
+# metadata, NON alla pagina HTML di github.com/.../tree/... .
+# Formato: "ETICHETTA|URL_BASE_DEI_METADATA"
+CLOUD_META_SOURCES=(
+    "UFFICIALE|https://raw.githubusercontent.com/JDWorld/jdwos-repo/main/metadata"
+    "TUI-REPO|https://raw.githubusercontent.com/JDWorld/jdwos-tui/main/metadata"
+    "3TH-PARTY|https://raw.githubusercontent.com/JDWorld/jdwos-3th/main/metadata"
+)
 
 # --- LA FUNZIONE INTERNA GRAFICA AGGIORNATA IN INFERNO STYLE ---
 stampa_scheda() {
@@ -120,20 +125,45 @@ if [ -f "${LOCAL_DB}/${PACK_NAME}" ]; then
     exit 0
 fi
 
-# 2. Fallback sul Cloud: Interroga solo lo specchio leggero su GitHub Pages
+# 2. Fallback sul Cloud: interroga i cluster in ordine di precedenza
 echo -e "${red}[JÐWØ®LÐ ØS]: $(print_ita ' Pacchetto non installato. Controllo sul Cloud...')${reset}"
 echo ""
 
-# Scarica al volo i pochissimi KB di metadati
-wget -q -O "$TMP_META" "$URL_PAGES" 2>/dev/null
-WGET_STATUS=$?
+META_SOURCE=""
+NETWORK_ERRORS=0
 
-# Controllo di integrità: il file deve esistere, essere popolato
-# e contenere metadati veri (pkgname=...), non una pagina HTML di errore.
-if [ "$WGET_STATUS" -eq 0 ] && [ -s "$TMP_META" ] && grep -q '^pkgname=' "$TMP_META"; then
-    stampa_scheda "CLOUD" "$TMP_META"
+for sorgente in "${CLOUD_META_SOURCES[@]}"; do
+    IFS='|' read -r SOURCE_LABEL SOURCE_BASE <<< "$sorgente"
+    META_URL="$SOURCE_BASE/${PACK_NAME}"
+
+    # Scarica al volo i pochissimi KB di metadati del cluster corrente
+    wget -q -O "$TMP_META" "$META_URL" 2>/dev/null
+    WGET_STATUS=$?
+
+    # wget: 8 = 404/errore HTTP (cluster senza metadata), altri codici = rete/TLS/timeout
+    if [ "$WGET_STATUS" -ne 0 ] && [ "$WGET_STATUS" -ne 8 ]; then
+        NETWORK_ERRORS=$((NETWORK_ERRORS + 1))
+    fi
+
+    # Integrità: il file deve essere popolato e contenere metadati veri,
+    # non una pagina HTML di errore.
+    if [ "$WGET_STATUS" -eq 0 ] && [ -s "$TMP_META" ] && grep -q '^pkgname=' "$TMP_META"; then
+        META_SOURCE="$SOURCE_LABEL"
+        break
+    fi
+
+    # Cluster vuoto o risposta non conforme: ripulisce e passa al successivo
+    rm -f "$TMP_META"
+done
+
+if [ -n "$META_SOURCE" ]; then
+    stampa_scheda "CLOUD [${META_SOURCE}]" "$TMP_META"
 else
-    echo -e "${red}[ERRORE]: $(print_rgr ' Pacchetto sconosciuto o metadati non raggiungibili sul Cloud.')${reset}"
+    if [ "$NETWORK_ERRORS" -gt 0 ]; then
+        echo -e "${red}[ERRORE]: $(print_rgr ' Cloud non raggiungibile: controlla la connessione.')${reset}"
+    else
+        echo -e "${red}[ERRORE]: $(print_rgr ' Pacchetto sconosciuto o metadati non presenti nei cluster JDWorld.')${reset}"
+    fi
 fi
 
 # Piallatura del file temporaneo in RAM
