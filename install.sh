@@ -103,28 +103,7 @@ echo "=================================================================="
 echo ""
 sleep 2
 
-# Configurazione: inserisci qui user/repo e il nome esatto dell'asset
-GITHUB_REPO="JDWorld/jdwos-repo"
-ASSET_NAME="jdwos-meta-pkg"
-
-
-echo "Scaricamento di $ASSET_NAME da https://github.com/$GITHUB_REPO..."
-
-# 1. Scarica l'asset dalla release più recente usando GitHub API
-curl -L -o "$ASSET_NAME" "https://github.com/$GITHUB_REPO/releases/latest/download/$ASSET_NAME.jdw"
-
-if [ ! -f "$ASSET_NAME" ]; then
-    echo "Errore: file non trovato o errore di download."
-    exit 1
-fi
-
-# 2. Installa il pacchetto locale con pacman
-echo "Installazione del pacchetto..."
-sudo jdwos install  "$ASSET_NAME"
-
-# 3. Pulizia: rimuove il file scaricato dopo l'installazione
-echo "Pulizia del file scaricato..."
-#rm -f "$ASSET_NAME"
+sudo jdwos install jdwos-meta-pkg
 
 
 # 5. Copia le icone in pixmaps per l'ambiente grafico
