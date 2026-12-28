@@ -1,0 +1,2 @@
+pkgsystem=sudo jdwos remove <package>
+pkginfo=Esegue la rimozione chirurgica del pacchetto installato

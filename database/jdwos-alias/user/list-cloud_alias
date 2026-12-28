@@ -1,0 +1,4 @@
+pkgcomando="jdwos list-cloud"
+pkgalias="list-all, lc, -Sl"
+pkginfo="Elenca i pacchetti nei 3 Repo di JÐWØ®LÐ ØS"
+

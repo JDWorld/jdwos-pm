@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# 🔍 JÐWØ®LÐ ØS - CLOUD PACKAGE SEARCH (Multi-Repo Metadata)
+# ==============================================================================
+clear
+source "/usr/share/jdworldos/jdwos-lib/jdwos-hfcore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-icore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-rgb.sh" 2>/dev/null
+
+QUERY="$1"
+
+if [ -z "$QUERY" ]; then
+    echo -e "${redb}[!] Uso:${reset} jdwos search <parola_chiave>"
+    exit 1
+fi
+
+GH_WEB="https://github.com"
+GH_RAW="https://raw.""githubusercontent.com"
+GH_USER="JDWorld"
+LOCAL_INSTALLED="/usr/share/jdworldos/jdwos-pkg/installed"
+
+CLOUD_SOURCES=(
+    "jdwos-repo|main|UFFICIALE"
+    "jdwos-tui|main|TUI-REPO"
+    "jdwos-3th|main|3TH-PARTY"
+)
+
+TROVATI=0
+
+print_jdw_bar "$red"
+centra_testo "$(print_rgr "🔍  JÐWØ®LÐ ØS - RICERCA PACCHETTI CLOUD: '$QUERY'  🔍")"
+print_jdw_bar "$red"
+printf " ${yellowb}%-20s${reset} ${red}|${reset} ${yellowb}%-11s${reset} ${red}|${reset} ${yellowb}%-8s${reset} ${red}|${reset} ${yellowb}%-11s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " NOME PACCHETTO" " REPO" " VER." " STATO" " DESCRIZIONE"
+print_jdw_bar "$redd"
+
+for entry in "${CLOUD_SOURCES[@]}"; do
+    IFS='|' read -r repo branch label_repo <<< "$entry"
+
+    TREE_URL="${GH_WEB}/${GH_USER}/${repo}/tree/${branch}/metadata"
+    PKG_LIST=$(curl -sL "$TREE_URL" \
+        | grep -oE "\"path\":\"metadata/[^\"]+\"" \
+        | cut -d'"' -f4 \
+        | sed 's|^metadata/||' \
+        | sort -u)
+
+    for pkg in $PKG_LIST; do
+        p_name="$pkg"
+        p_ver="N/D"
+        p_desc="Nessuna descrizione"
+        p_tags=""
+
+        RAW_URL="${GH_RAW}/${GH_USER}/${repo}/${branch}/metadata/${pkg}"
+        META_DATA=$(curl -sfL "$RAW_URL")
+
+        if [ -n "$META_DATA" ]; then
+            while IFS='=' read -r k v; do
+                k_clean=$(echo "$k" | tr -d '[:space:]')
+                v_clean=$(echo "$v" | tr -d '"'\')
+                # 2. Nel blocco case aggiungi tutte le varianti singolare/plurale:
+                case "$k_clean" in
+                    pkgname|p_name|name|NAME)                        p_name="$v_clean" ;;
+                    pkgver|p_ver|ver|version|VERSION)                p_ver="$v_clean" ;;
+                    pkgdesc|p_desc|desc|pkginfo|DESC)                p_desc="$v_clean" ;;
+                    pkgtag|pkgtags|p_tag|p_tags|tag|tags|TAG|TAGS)   p_tags="$v_clean" ;;
+                esac
+            done <<< "$META_DATA"
+        fi
+
+        # Controlla se QUERY compare nel nome del pacchetto O nella descrizione (case-insensitive)
+        if echo "$p_name $p_desc $p_tags" | grep -iq "$QUERY"; then
+            TROVATI=$((TROVATI + 1))
+
+            p_name_fmt=" $p_name"
+            p_ver_fmt=" $p_ver"
+            p_desc_fmt=" $p_desc"
+            [ ${#p_desc_fmt} -gt 38 ] && p_desc_fmt="${p_desc_fmt:0:35}..."
+
+            if [ -f "$LOCAL_INSTALLED/$pkg" ]; then
+                STATO="${greenb} INSTALLATO${reset}"
+            else
+                STATO="${cyan} CLOUD     ${reset}"
+            fi
+
+            printf " ${white}%-20s${reset} ${red}|${reset} ${orange}%-11s${reset} ${red}|${reset} ${yellow}%-8s${reset} ${red}|${reset} %b ${red}|${reset} ${dim}%s${reset}\n" \
+                "$p_name_fmt" " $label_repo" "$p_ver_fmt" "$STATO" "$p_desc_fmt"
+        fi
+    done
+done
+
+print_jdw_bar "$red"
+if [ "$TROVATI" -eq 0 ]; then
+    echo -e " ${red}[!] Nessun pacchetto trovato corrispondente a '${white}$QUERY${red}'.${reset}\n"
+else
+    echo -e " ${green}[✓] Trovati $TROVATI risultati. Usa 'sudo jdwos install <nome-pacchetto>' o 'jdwos info <nome-pacchetto>'.${reset}\n"
+fi

@@ -1,0 +1,3 @@
+pkgcomando="jdwos search <package>"
+pkgalias="s, find, -Ss"
+pkginfo="Cerca pacchetti nei 3 Repo di JÐWØ®LÐ ØS"

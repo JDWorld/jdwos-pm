@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# ☁️ JÐWØ®LÐ ØS - CLOUD CATALOG LISTER (Legge /metadata nei 3 Repo)
+# ==============================================================================
+clear
+source "/usr/share/jdworldos/jdwos-lib/jdwos-hfcore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-icore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-rgb.sh" 2>/dev/null
+
+GH_WEB="https://github.com"
+GH_RAW="https://raw.githubusercontent.com"
+GH_USER="JDWorld"
+LOCAL_INSTALLED="/usr/share/jdworldos/jdwos-pkg/installed"
+
+CLOUD_SOURCES=(
+    "jdwos-repo|main"
+    "jdwos-tui|main"
+    "jdwos-3th|main"
+)
+
+print_jdw_bar "$red"
+centra_testo "$(print_rgr "☁️  JÐWØ®LÐ ØS - CATALOGO PACCHETTI CLOUD (MULTI-REPO)  ☁️")"
+print_jdw_bar "$red"
+echo ""
+
+for entry in "${CLOUD_SOURCES[@]}"; do
+    repo="${entry%%|*}"
+    branch="${entry#*|}"
+
+    case "$repo" in
+        "jdwos-repo") TAG_REPO="${greenb}[UFFICIALE]${reset}" ;;
+        "jdwos-tui")  TAG_REPO="${cyanb}[TUI-REPO]${reset}" ;;
+        "jdwos-3th")  TAG_REPO="${orangeb}[3TH-PARTY]${reset}" ;;
+    esac
+
+    echo -e " ${yellowb}📦 REPOSITORY:${reset} ${white}$repo${reset} $TAG_REPO"
+    print_jdw_bar "$redd"
+    printf " ${yellowb}%-22s${reset} ${red}|${reset} ${yellowb}%-10s${reset} ${red}|${reset} ${yellowb}%-12s${reset} ${red}|${reset} ${yellowb}%s${reset}\n" " NOME PACCHETTO" " VERSIONE" " STATO" " DESCRIZIONE"
+    print_jdw_bar "$redd"
+
+    # Estrae tutti i file presenti dentro /metadata del repository
+    TREE_URL="${GH_WEB}/${GH_USER}/${repo}/tree/${branch}/metadata"
+    PKG_LIST=$(curl -sL "$TREE_URL" \
+        | grep -oE "\"path\":\"metadata/[^\"]+\"" \
+        | cut -d'"' -f4 \
+        | sed 's|^metadata/||' \
+        | sort -u)
+
+    if [ -z "$PKG_LIST" ]; then
+        echo -e "   ${dim}(Nessun metadata trovato in $repo/metadata)${reset}"
+    else
+        for pkg in $PKG_LIST; do
+            p_name=" $pkg"
+            update_date=" N/D"
+            p_desc=" Nessuna descrizione"
+
+            # Scarica il contenuto raw del singolo file metadata
+            RAW_URL="${GH_RAW}/${GH_USER}/${repo}/${branch}/metadata/${pkg}"
+            META_DATA=$(curl -sfL "$RAW_URL")
+
+            if [ -n "$META_DATA" ]; then
+                while IFS='=' read -r k v; do
+                    v_clean=$(echo "$v" | tr -d '"'\')
+                    case "$k" in
+                        pkgname|p_name) p_name=" $v_clean" ;;
+                        pkgupdt|update_date)   update_date=" $v_clean" ;;
+                        pkgdesc|p_desc) p_desc=" $v_clean" ;;
+                    esac
+                done <<< "$META_DATA"
+            fi
+
+            if [ ${#p_desc} -gt 45 ]; then
+                p_desc="${p_desc:0:42}..."
+            fi
+
+            if [ -f "$LOCAL_INSTALLED/$pkg" ]; then
+                STATO="${greenb} INSTALLATO ${reset}"
+            else
+                STATO="${cyan} CLOUD      ${reset}"
+            fi
+
+            printf " ${white}%-22s${reset} ${red}|${reset} ${orange}%-10s${reset} ${red}|${reset} %b ${red}|${reset} ${dim}%s${reset}\n" "$p_name" "$update_date" "$STATO" "$p_desc"
+        done
+    fi
+    echo ""
+done
+
+print_jdw_bar "$red"
+echo -e " ${dim}Usa 'sudo jdwos install <nome-pacchetto>' per installare o 'jdwos info <nome-pacchetto>' per i dettagli.${reset}"
+echo ""

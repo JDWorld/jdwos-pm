@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# ☁️ JÐWØ®LÐ ØS - CLOUD CATALOG LISTER (Multi-Repo Releases)
+# ==============================================================================
+clear
+source "/usr/share/jdworldos/jdwos-lib/jdwos-hfcore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-icore.sh" 2>/dev/null
+source "/usr/share/jdworldos/jdwos-lib/jdwos-rgb.sh" 2>/dev/null
+
+GITHUB_USER="JDWorld"
+LOCAL_INSTALLED="/usr/share/jdworldos/jdwos-pkg/installed"
+
+# Mappa esatta Repository | Tag della Release
+CLOUD_SOURCES=(
+    "jdwos-repo|latest"
+    "jdwos-tui|Latest"
+    "jdwos-3th|Latest"
+)
+
+print_jdw_bar "$red"
+centra_testo "$(print_rgr "☁️  JÐWØ®LÐ ØS - CATALOGO PACCHETTI CLOUD (MULTI-REPO)  ☁️")"
+print_jdw_bar "$red"
+echo ""
+
+for entry in "${CLOUD_SOURCES[@]}"; do
+    repo="${entry%%|*}"
+    tag="${entry#*|}"
+
+    case "$repo" in
+        "jdwos-repo") TAG_REPO="${greenb}[UFFICIALE]${reset}" ;;
+        "jdwos-tui")  TAG_REPO="${cyanb}[TUI-REPO]${reset}" ;;
+        "jdwos-3th")  TAG_REPO="${orangeb}[3TH-PARTY]${reset}" ;;
+    esac
+
+    echo -e " ${yellowb}📦 REPOSITORY:${reset} ${white}$repo${reset} $TAG_REPO"
+    print_jdw_bar "$redd"
+
+    # Estrae tutti i file .jdw direttamente dalla pagina assets della release
+    PKG_LIST=$(curl -sL "https://github.com" \
+        | grep -oE "releases/download/$tag/[^\"]+\.jdw" \
+        | sed -E "s|releases/download/$tag/||; s|\.jdw$||" \
+        | sort -u)
+
+    if [ -z "$PKG_LIST" ]; then
+        echo -e "   ${dim}(Nessun pacchetto trovato su $repo)${reset}"
+    else
+        for pkg in $PKG_LIST; do
+            if [ -f "$LOCAL_INSTALLED/$pkg" ]; then
+                STATO="${greenb}[INSTALLATO]${reset}"
+            else
+                STATO="${dim}[DISPONIBILE]${reset}"
+            fi
+            printf "   ${white}%-30s${reset} %b\n" "$pkg" "$STATO"
+        done
+    fi
+    echo ""
+done
+
+print_jdw_bar "$red"
+echo -e " ${dim}Usa 'sudo jdwos install <nome>' per installare o 'jdwos info <nome>' per i dettagli.${reset}"
+echo ""

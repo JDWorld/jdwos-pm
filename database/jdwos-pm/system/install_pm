@@ -1,0 +1,2 @@
+pkgsystem=sudo jdwos install <package>
+pkginfo=Lancia l'installatore atomico dei pacchetti JDW

@@ -1,0 +1,13 @@
+pkgname=jdwos-pm
+pkgver=6.6.6
+pkgdesc=JDWorld OS Package Manager Unified Dispatcher
+pkgtags=Gestore Pacchetti pm unificato jdwos alias info list remove update upgrade search kitty inferno package manager
+dependencies=kdialog jdwos-corelib
+dependenciesdeb=kdialog jdwos-corelib
+architecture=x86_64 / JDW
+license=Simplified BSD License
+maintainer=JDWorld
+package_size=165K
+installed_size=448K
+build_date=19-06-2026
+update_date=28-12-2026
